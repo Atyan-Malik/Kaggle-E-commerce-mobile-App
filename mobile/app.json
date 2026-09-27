@@ -2,34 +2,36 @@
   "expo": {
     "name": "Kaggle",
     "slug": "kaggle-shopping",
+     "scheme": "kaggle",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "backgroundColor": "#6C5CE7"
-    },
+
     "assetBundlePatterns": [
       "**/*"
     ],
+
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kaggle.shopping"
     },
+
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#6C5CE7"
       },
       "package": "com.kaggle.shopping"
     },
-   "plugins": [
-  "expo-font",
-  [
-    "@stripe/stripe-react-native",
-    {
-      "merchantIdentifier": "merchant.com.kaggle.shopping"
-    }
-  ]
-]
+
+    "plugins": [
+      "expo-font",
+      "expo-splash-screen",
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.kaggle.shopping"
+        }
+      ]
+    ]
   }
 }

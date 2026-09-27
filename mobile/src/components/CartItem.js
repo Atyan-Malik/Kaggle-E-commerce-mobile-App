@@ -1,40 +1,105 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { typography, radius, spacing } from '../theme/typography';
 
-export default function CartItem({ item, onIncrease, onDecrease, onRemove }) {
+export default function CartItem({
+  item,
+  onIncrease,
+  onDecrease,
+  onRemove,
+}) {
   const { product, quantity, size, color } = item;
 
   return (
     <View style={styles.container}>
-      <Image source={{ uri: product.image_url }} style={styles.image} />
+      {/* Product Image */}
+      <View style={styles.imageWrap}>
+        <Image
+          source={{ uri: product.image_url }}
+          style={styles.image}
+          resizeMode="cover"
+        />
+      </View>
 
+      {/* Product Details */}
       <View style={styles.details}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text
+          style={styles.name}
+          numberOfLines={2}
+        >
           {product.name}
         </Text>
+
         {(size || color) && (
-          <Text style={styles.variant}>
+          <Text
+            style={styles.variant}
+            numberOfLines={1}
+          >
             {[size, color].filter(Boolean).join(' • ')}
           </Text>
         )}
-        <Text style={styles.price}>${Number(product.price).toFixed(2)}</Text>
 
+        <Text style={styles.price}>
+          ${Number(product.price).toFixed(2)}
+        </Text>
+
+        {/* Quantity */}
         <View style={styles.qtyRow}>
-          <TouchableOpacity style={styles.qtyBtn} onPress={onDecrease}>
-            <Ionicons name="remove" size={16} color={colors.textPrimary} />
+          <TouchableOpacity
+            style={styles.qtyBtn}
+            activeOpacity={0.7}
+            onPress={onDecrease}
+            hitSlop={5}
+          >
+            <Ionicons
+              name="remove"
+              size={15}
+              color={colors.textPrimary}
+            />
           </TouchableOpacity>
+
           <Text style={styles.qtyText}>{quantity}</Text>
-          <TouchableOpacity style={styles.qtyBtn} onPress={onIncrease}>
-            <Ionicons name="add" size={16} color={colors.textPrimary} />
+
+          <TouchableOpacity
+            style={styles.qtyBtn}
+            activeOpacity={0.7}
+            onPress={onIncrease}
+            hitSlop={5}
+          >
+            <Ionicons
+              name="add"
+              size={15}
+              color={colors.textPrimary}
+            />
           </TouchableOpacity>
         </View>
       </View>
 
-      <TouchableOpacity onPress={onRemove} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-        <Ionicons name="trash-outline" size={20} color={colors.danger} />
+      {/* Remove */}
+      <TouchableOpacity
+        style={styles.removeButton}
+        activeOpacity={0.7}
+        onPress={onRemove}
+        hitSlop={{
+          top: 8,
+          bottom: 8,
+          left: 8,
+          right: 8,
+        }}
+      >
+        <Ionicons
+          name="trash-outline"
+          size={18}
+          color={colors.danger}
+        />
       </TouchableOpacity>
     </View>
   );
@@ -43,27 +108,97 @@ export default function CartItem({ item, onIncrease, onDecrease, onRemove }) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     padding: spacing.sm,
     marginBottom: spacing.sm,
-    alignItems: 'center',
   },
-  image: { width: 72, height: 72, borderRadius: radius.sm, backgroundColor: colors.border },
-  details: { flex: 1, marginLeft: spacing.sm },
-  name: { ...typography.bodyBold, color: colors.textPrimary },
-  variant: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
-  price: { ...typography.bodyBold, color: colors.primary, marginTop: 4 },
-  qtyRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs, gap: spacing.sm },
-  qtyBtn: {
-    width: 26,
-    height: 26,
+
+  /* Image */
+  imageWrap: {
+    width: 82,
+    height: 82,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    backgroundColor: colors.background,
+  },
+
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+
+  /* Details */
+  details: {
+    flex: 1,
+    marginLeft: spacing.md,
+    marginRight: spacing.sm,
+    minWidth: 0,
+  },
+
+  name: {
+    ...typography.bodyBold,
+    color: colors.textPrimary,
+    fontSize: 14,
+    lineHeight: 19,
+  },
+
+  variant: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 3,
+  },
+
+  price: {
+    ...typography.bodyBold,
+    color: colors.primary,
+    marginTop: 5,
+    fontSize: 15,
+  },
+
+  /* Quantity */
+  qtyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginTop: spacing.sm,
+    padding: 3,
     borderRadius: radius.full,
     backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
   },
-  qtyText: { ...typography.bodyBold, minWidth: 18, textAlign: 'center' },
+
+  qtyBtn: {
+    width: 27,
+    height: 27,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  qtyText: {
+    minWidth: 28,
+    textAlign: 'center',
+    color: colors.textPrimary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+
+  /* Remove */
+  removeButton: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignSelf: 'flex-start',
+  },
 });

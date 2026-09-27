@@ -1,6 +1,6 @@
+
 import React, { useState } from 'react';
 import {
-  View,
   Text,
   TextInput,
   StyleSheet,
@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+
 import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/Button';
 import { colors } from '../../theme/colors';
@@ -17,27 +18,64 @@ import { typography, spacing, radius } from '../../theme/typography';
 
 export default function SignupScreen({ navigation }) {
   const { signUp } = useAuth();
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSignup = async () => {
-    if (!fullName || !email || !password) {
-      Alert.alert('Missing info', 'Please fill in all fields.');
+    if (!fullName.trim() || !email.trim() || !password) {
+      Alert.alert(
+        'Missing info',
+        'Please fill in all fields.'
+      );
       return;
     }
+
     if (password.length < 6) {
-      Alert.alert('Weak password', 'Password must be at least 6 characters.');
+      Alert.alert(
+        'Weak password',
+        'Password must be at least 6 characters.'
+      );
       return;
     }
+
     setLoading(true);
+
     try {
-      await signUp(email.trim(), password, fullName.trim());
-      Alert.alert('Almost there', 'Check your email to confirm your account, then log in.');
+      const data = await signUp(
+        email.trim(),
+        password,
+        fullName.trim()
+      );
+
+      // Email verification is enabled.
+      if (!data.session) {
+        Alert.alert(
+          'Check your email',
+          `We sent a verification link to ${email.trim()}.\n\nPlease verify your email before logging in.`,
+          [
+            {
+              text: 'Go to Login',
+              onPress: () => navigation.navigate('Login'),
+            },
+          ]
+        );
+
+        return;
+      }
+
+      // This only happens if email verification
+      // is disabled and Supabase returns a session.
       navigation.navigate('Login');
-    } catch (err) {
-      Alert.alert('Signup failed', err.message);
+    } catch (error) {
+      console.error('❌ SIGNUP ERROR:', error);
+
+      Alert.alert(
+        'Signup failed',
+        error?.message || 'Something went wrong.'
+      );
     } finally {
       setLoading(false);
     }
@@ -46,11 +84,23 @@ export default function SignupScreen({ navigation }) {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={
+        Platform.OS === 'ios'
+          ? 'padding'
+          : undefined
+      }
     >
-      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-        <Text style={typography.h2}>Create account</Text>
-        <Text style={styles.subtitle}>Join Kaggle and start shopping</Text>
+      <ScrollView
+        contentContainerStyle={styles.form}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={typography.h2}>
+          Create account
+        </Text>
+
+        <Text style={styles.subtitle}>
+          Join Kaggle and start shopping
+        </Text>
 
         <TextInput
           style={styles.input}
@@ -58,7 +108,9 @@ export default function SignupScreen({ navigation }) {
           placeholderTextColor={colors.textMuted}
           value={fullName}
           onChangeText={setFullName}
+          autoCapitalize="words"
         />
+
         <TextInput
           style={styles.input}
           placeholder="Email"
@@ -68,6 +120,7 @@ export default function SignupScreen({ navigation }) {
           value={email}
           onChangeText={setEmail}
         />
+
         <TextInput
           style={styles.input}
           placeholder="Password"
@@ -77,11 +130,22 @@ export default function SignupScreen({ navigation }) {
           onChangeText={setPassword}
         />
 
-        <Button title="Sign Up" onPress={handleSignup} loading={loading} style={{ marginTop: spacing.md }} />
+        <Button
+          title="Sign Up"
+          onPress={handleSignup}
+          loading={loading}
+          style={{ marginTop: spacing.md }}
+        />
 
-        <TouchableOpacity onPress={() => navigation.navigate('Login')} style={styles.footer}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Login')}
+          style={styles.footer}
+        >
           <Text style={styles.footerText}>
-            Already have an account? <Text style={styles.footerLink}>Log in</Text>
+            Already have an account?{' '}
+            <Text style={styles.footerLink}>
+              Log in
+            </Text>
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -90,20 +154,45 @@ export default function SignupScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  form: { padding: spacing.lg, paddingTop: spacing.xxl },
-  subtitle: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xs, marginBottom: spacing.lg },
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+
+  form: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+
+  subtitle: {
+    marginTop: spacing.xs,
+    marginBottom: spacing.lg,
+    color: colors.textMuted,
+  },
+
   input: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    marginBottom: spacing.sm,
+    height: 52,
     borderWidth: 1,
     borderColor: colors.border,
-    color: colors.textPrimary,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    color: colors.text,
+    backgroundColor: colors.surface,
   },
-  footer: { marginTop: spacing.lg, alignItems: 'center' },
-  footerText: { ...typography.body, color: colors.textSecondary },
-  footerLink: { color: colors.primary, fontWeight: '700' },
+
+  footer: {
+    alignItems: 'center',
+    marginTop: spacing.lg,
+  },
+
+  footerText: {
+    color: colors.textMuted,
+  },
+
+  footerLink: {
+    color: colors.primary,
+    fontWeight: '600',
+  },
 });

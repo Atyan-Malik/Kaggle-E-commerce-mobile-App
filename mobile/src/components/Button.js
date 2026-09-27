@@ -1,5 +1,10 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import { colors } from '../theme/colors';
 import { typography, radius, spacing } from '../theme/typography';
 
@@ -14,21 +19,30 @@ export default function Button({
   const isOutline = variant === 'outline';
   const isGhost = variant === 'ghost';
 
+  const isInactive = disabled || loading;
+
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
+      activeOpacity={0.82}
       onPress={onPress}
-      disabled={disabled || loading}
+      disabled={isInactive}
       style={[
         styles.base,
         isOutline && styles.outline,
         isGhost && styles.ghost,
-        (disabled || loading) && styles.disabled,
+        isInactive && styles.disabled,
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isOutline || isGhost ? colors.primary : colors.white} />
+        <ActivityIndicator
+          size="small"
+          color={
+            isOutline || isGhost
+              ? colors.primary
+              : colors.white
+          }
+        />
       ) : (
         <Text
           style={[
@@ -46,30 +60,42 @@ export default function Button({
 
 const styles = StyleSheet.create({
   base: {
+    minHeight: 52,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  outline: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.primary,
   },
+
+  outline: {
+    backgroundColor: colors.surface,
+    borderColor: colors.primary,
+  },
+
   ghost: {
     backgroundColor: 'transparent',
+    borderColor: 'transparent',
   },
+
   disabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
+
   text: {
     ...typography.bodyBold,
     color: colors.white,
+    fontSize: 14,
+    letterSpacing: 0.1,
   },
+
   outlineText: {
     color: colors.primary,
   },
+
   ghostText: {
     color: colors.textPrimary,
   },
